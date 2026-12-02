@@ -1,0 +1,8 @@
+node_modules
+dist
+.vercel
+.env*.local
+supabase/seed-test-users.sql
+*.log
+.DS_Store
+*.tsbuildinfo
