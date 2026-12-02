@@ -1,5 +1,9 @@
 # Wayfarer
 
+**Site :** https://wayfarer-mouflihsarahh-2917.vercel.app · **Code :** https://github.com/mouflihsarahh-create/wayfarer
+
+Chaque modification poussée sur `main` est mise en ligne automatiquement par Vercel.
+
 Le voyage entre amis, décidé ensemble. Built from the Drive mockups (web + mobile) and the charte graphique.
 
 **Stack:** Vite + React 19 + TypeScript, plain CSS (charte tokens: `#F03C24`, `#111`, Inter / Inter Tight).
