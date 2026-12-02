@@ -1,6 +1,6 @@
 # Wayfarer
 
-**Site :** https://wayfarer-mouflihsarahh-2917.vercel.app · **Code :** https://github.com/mouflihsarahh-create/wayfarer
+**Site :** https://wayfarer-five-bay.vercel.app · **Code :** https://github.com/mouflihsarahh-create/wayfarer
 
 Chaque modification poussée sur `main` est mise en ligne automatiquement par Vercel.
 

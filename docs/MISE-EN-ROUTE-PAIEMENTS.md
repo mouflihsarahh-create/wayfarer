@@ -33,7 +33,7 @@ Supabase → projet **wayfarer** → **Edge Functions → Secrets** :
 | --- | --- |
 | `STRIPE_SECRET_KEY` | votre `sk_test_…` |
 | `STRIPE_WEBHOOK_SECRET` | votre `whsec_…` |
-| `APP_ORIGINS` | les adresses du site, séparées par des virgules, ex. `http://localhost:5173,https://wayfarer.vercel.app` |
+| `APP_ORIGINS` | les adresses du site, séparées par des virgules, ex. `http://localhost:5173,https://wayfarer-five-bay.vercel.app` |
 
 ## 2 bis. Envoi des relances par e-mail (Resend)
 
@@ -48,7 +48,7 @@ Les relances (bouton « Relancer » et envoi automatique chaque matin à 8 h UTC
 | --- | --- |
 | `RESEND_API_KEY` | votre clé `re_…` |
 | `REMINDER_FROM` | l’expéditeur, ex. `Wayfarer <rappels@wayfarer.fr>` |
-| `APP_URL` | l’adresse publique du site, ex. `https://wayfarer.vercel.app` |
+| `APP_URL` | l’adresse publique du site, ex. `https://wayfarer-five-bay.vercel.app` |
 
 Le jour de paie choisi dans le plan d’épargne, l’e-mail rappelle aussi la somme à mettre de côté (montant visible par la seule personne concernée).
 
@@ -58,7 +58,7 @@ Règles d’envoi : au plus un e-mail tous les 2 jours par personne et par voyag
 
 Supabase → **Authentication → URL Configuration** :
 
-- *Site URL* : l’adresse publique du site (ex. `https://wayfarer.vercel.app`).
+- *Site URL* : l’adresse publique du site (ex. `https://wayfarer-five-bay.vercel.app`).
 - *Redirect URLs* : ajoutez aussi `http://localhost:5173` pour le développement.
 
 Sans cela, les e-mails de confirmation et les liens de connexion renvoient vers `localhost:3000`.
