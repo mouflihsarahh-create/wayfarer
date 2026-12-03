@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useTrip, tripName, countdown, status, type Trip, type Update, type StatusKey } from './state'
+import { useTrip, sharedLinkStatus, tripName, countdown, status, type Trip, type Update, type StatusKey } from './state'
 import { Av, GROUPS, LogoMark, PageHeader, Pager, PathIcon, StepIcon, TOOLS, tool, type ToolKey } from './ui'
 import Landing from './Landing'
 import { Dashboard, Groupe, Dates, Budget, Itineraire, Bagages, Formalites, Decalage, Frais, Devises } from './pages'
@@ -71,6 +71,12 @@ export default function App() {
       return () => clearInterval(id)
     }
     if (p === 'annule') setNotice('Paiement annulé : rien n’a été débité.')
+  }, [])
+
+  // Opened from a friend's share link.
+  useEffect(() => {
+    if (sharedLinkStatus === 'ok') setNotice('Voici le voyage partagé par votre ami. Choisissez qui vous êtes dans le menu.')
+    if (sharedLinkStatus === 'bad') setNotice('Ce lien de voyage est incomplet. Demandez à votre ami de le copier à nouveau.')
   }, [])
 
   // Invitation link: join once signed in.

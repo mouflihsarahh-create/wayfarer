@@ -557,6 +557,7 @@ function decode(s: string): Trip | null {
 }
 
 function load(): Trip {
+  // Old-style link (?v=…, before compression): still opens.
   const q = new URLSearchParams(location.search).get('v')
   if (q) {
     const t = decode(q)
@@ -570,8 +571,51 @@ function load(): Trip {
   return exampleTrip()
 }
 
-export function shareLink(t: Trip, page: string) {
-  return `${location.origin}${location.pathname}?v=${encodeURIComponent(encode(t))}#${page}`
+/* ---------- Share links: the whole trip, compressed, after the # (never sent to a server) ---------- */
+
+const b64url = (bytes: Uint8Array) => {
+  let bin = ''
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+const unb64url = (s: string) => {
+  const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'))
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0))
+}
+const pipe = async (bytes: Uint8Array, stream: CompressionStream | DecompressionStream) =>
+  new Uint8Array(await new Response(new Blob([bytes as BlobPart]).stream().pipeThrough(stream)).arrayBuffer())
+
+export async function shareLink(t: Trip, page: string) {
+  const base = `${location.origin}${location.pathname}`
+  if (typeof CompressionStream === 'undefined') return `${base}?v=${encodeURIComponent(encode(t))}#${page}`
+  const packed = await pipe(new TextEncoder().encode(JSON.stringify(t)), new CompressionStream('deflate-raw'))
+  return `${base}#z=${b64url(packed)}&p=${encodeURIComponent(page)}`
+}
+
+/** 'ok' / 'bad' when this visit came from a share link, read once by the app to show a message. */
+export let sharedLinkStatus: 'none' | 'ok' | 'bad' = 'none'
+
+/** Runs before the first render: unpacks a share link into this browser's trip. */
+export async function openSharedLink() {
+  const fromOld = new URLSearchParams(location.search).has('v')
+  const m = location.hash.match(/^#z=([A-Za-z0-9_-]+)(?:&p=([^&]*))?/)
+  if (!m && !fromOld) return
+  // A shared link always opens the trip it carries, not a cloud trip left open in this browser.
+  const openHere = () => localStorage.setItem(SRC_KEY, JSON.stringify({ kind: 'local' }))
+  if (!m) { openHere(); sharedLinkStatus = 'ok'; return }
+  const page = decodeURIComponent(m[2] || 'tableau')
+  try {
+    const json = new TextDecoder().decode(await pipe(unb64url(m[1]), new DecompressionStream('deflate-raw')))
+    const t = JSON.parse(json)
+    if (!t || !Array.isArray(t.people)) throw new Error('bad trip')
+    localStorage.setItem(KEY, JSON.stringify(normalizeTrip(t)))
+    openHere()
+    sharedLinkStatus = 'ok'
+    history.replaceState(null, '', `${location.pathname}${location.search}#${page}`)
+  } catch {
+    sharedLinkStatus = 'bad'
+    history.replaceState(null, '', `${location.pathname}${location.search}#accueil`)
+  }
 }
 
 export type Update = (fn: (t: Trip) => Trip, log?: string) => void

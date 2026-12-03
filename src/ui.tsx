@@ -135,8 +135,18 @@ export function VoteBox({ trip, agree, what, onToggle }: { trip: Trip; agree: st
 export function CopyLink({ trip, page }: { trip: Trip; page: string }) {
   const [ok, setOk] = useState(false)
   const copy = async () => {
-    const url = shareLink(trip, page)
-    try { await navigator.clipboard.writeText(url) } catch { window.prompt('Copiez ce lien :', url) }
+    const link = shareLink(trip, page)
+    try {
+      // Safari only allows the copy during the click itself, so hand it the link as a promise.
+      if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
+        await navigator.clipboard.write([new ClipboardItem({ 'text/plain': link.then((u) => new Blob([u], { type: 'text/plain' })) })])
+      } else {
+        await navigator.clipboard.writeText(await link)
+      }
+    } catch {
+      const url = await link
+      try { await navigator.clipboard.writeText(url) } catch { window.prompt('Copiez ce lien :', url) }
+    }
     setOk(true)
     setTimeout(() => setOk(false), 1800)
   }
