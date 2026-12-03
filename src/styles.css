@@ -265,6 +265,10 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
   .lvl{grid-template-columns:1fr}.f2{grid-template-columns:1fr}
   .tnav{display:none}
   .inline{flex-wrap:wrap}.inline>.btn{width:100%}
+  .tbl th,.tbl td{padding-inline:4px}
+}
+@media (max-width:360px){
+  .tbl .pn{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
 @media (prefers-reduced-motion:reduce){.lane{animation:none}*{transition-duration:.01s!important}}
 

@@ -849,7 +849,7 @@ export function Frais({ trip, update }: P) {
               <tbody>
                 {trip.expenses.map((e) => (
                   <tr key={e.id}>
-                    <td><span style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Av trip={trip} id={e.by} />{personName(trip, e.by)}</span></td>
+                    <td><span style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Av trip={trip} id={e.by} /><span className="pn">{personName(trip, e.by)}</span></span></td>
                     <td>
                       {e.label}
                       {(e.cat || e.receipt) && (
