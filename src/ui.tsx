@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Trip } from './state'
 import { shareLink, personName } from './state'
 
@@ -204,5 +204,40 @@ export function RoadY({ className, faint }: { className: string; faint?: boolean
       <path d={d} fill="none" stroke="#111" strokeOpacity={faint ? 0.13 : 1} strokeWidth="150" />
       <path className="lane-y" d={d} fill="none" stroke="#fff" strokeOpacity={faint ? 0.75 : 1} strokeWidth="9" />
     </svg>
+  )
+}
+
+/* ---------- Confirm box (the browser's confirm() is blocked in some apps' built-in browsers) ---------- */
+
+type Ask = { text: string; ok: string; resolve: (yes: boolean) => void }
+let showAsk: ((a: Ask) => void) | null = null
+
+/** Asks a yes/no question inside the page. Resolves true on the confirm button. */
+export function confirmBox(text: string, ok = 'Confirmer'): Promise<boolean> {
+  return new Promise((resolve) => (showAsk ? showAsk({ text, ok, resolve }) : resolve(window.confirm(text))))
+}
+
+export function ConfirmHost() {
+  const [ask, setAsk] = useState<Ask | null>(null)
+  const box = useRef<HTMLDialogElement>(null)
+  useEffect(() => { showAsk = setAsk; return () => { showAsk = null } }, [])
+  useEffect(() => { if (ask && box.current && !box.current.open) box.current.showModal() }, [ask])
+  const answer = (yes: boolean) => {
+    ask?.resolve(yes)
+    setAsk(null)
+    box.current?.close()
+  }
+  return (
+    <dialog ref={box} className="ask" aria-labelledby="ask-t" onCancel={(e) => { e.preventDefault(); answer(false) }}>
+      {ask && (
+        <>
+          <p id="ask-t">{ask.text}</p>
+          <div className="ask-b">
+            <button className="btn b-line" onClick={() => answer(false)}>Annuler</button>
+            <button className="btn b-dark" autoFocus onClick={() => answer(true)}>{ask.ok}</button>
+          </div>
+        </>
+      )}
+    </dialog>
   )
 }

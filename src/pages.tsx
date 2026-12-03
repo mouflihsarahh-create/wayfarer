@@ -11,7 +11,7 @@ import {
   dateScore, bestDate, tripDates, tripDays, groupCap, bagDone, bagsProgress,
   balances, settle, status, nextStep, personTodo, todoFor, TASKS,
 } from './state'
-import { Arrow, Av, Check, Heart, PathIcon, Ring, StepIcon, VoteBox, VoteRow, X, GROUPS, TOOLS, names, plural, tool, type ToolKey } from './ui'
+import { Arrow, Av, Check, confirmBox, Heart, PathIcon, Ring, StepIcon, VoteBox, VoteRow, X, GROUPS, TOOLS, names, plural, tool, type ToolKey } from './ui'
 
 type P = { trip: Trip; update: Update }
 
@@ -230,10 +230,10 @@ export function Groupe({ trip, update }: P) {
     update((t) => ({ ...t, people: [...t.people, { id: uid(), name: n }] }), `a invité ${n}`)
     setName('')
   }
-  const remove = (id: string) => {
+  const remove = async (id: string) => {
     if (trip.people.length <= 1) return
     const n = personName(trip, id)
-    if (!confirm(`Retirer ${n} du voyage ? Ses dépenses seront aussi supprimées.`)) return
+    if (!(await confirmBox(`Retirer ${n} du voyage ? Ses dépenses seront aussi supprimées.`, 'Retirer'))) return
     update((t) => {
       const people = t.people.filter((p) => p.id !== id)
       return {

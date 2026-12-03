@@ -8,7 +8,7 @@ import {
   type Trip, type Update, type Source, type SyncState, EXPENSE_CATS, LEVELS, fmt, tripDates, tripDays, parseISO,
   balances, settle, personName, rangeLabel,
 } from './state'
-import { Arrow, Check, X, plural } from './ui'
+import { Arrow, Check, X, confirmBox, plural } from './ui'
 
 /* =========================================================
    Shared cloud context (who is signed in, what is open, is it Plus)
@@ -218,7 +218,7 @@ function Account({ trip }: { trip: Trip }) {
   const [tick, setTick] = useState(0)
   useEffect(() => { listMyTrips().then(setTrips).catch((e) => setErr(fr(e))) }, [tick, c.source])
   const remove = async (t: CloudTripRow) => {
-    if (!confirm(`Supprimer définitivement le voyage « ${t.name} » pour tout le groupe ? Cette action ne peut pas être annulée.`)) return
+    if (!(await confirmBox(`Supprimer définitivement le voyage « ${t.name} » pour tout le groupe ? Cette action ne peut pas être annulée.`, 'Supprimer'))) return
     try {
       await deleteCloudTrip(t.id)
       if (c.source.kind === 'cloud' && c.source.id === t.id) c.openLocal()

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTrip, sharedLinkStatus, tripName, countdown, status, type Trip, type Update, type StatusKey } from './state'
-import { Av, GROUPS, LogoMark, PageHeader, Pager, PathIcon, StepIcon, TOOLS, tool, type ToolKey } from './ui'
+import { Av, ConfirmHost, GROUPS, LogoMark, PageHeader, Pager, PathIcon, StepIcon, TOOLS, confirmBox, tool, type ToolKey } from './ui'
 import Landing from './Landing'
 import { Dashboard, Groupe, Dates, Budget, Itineraire, Bagages, Formalites, Decalage, Frais, Devises } from './pages'
 import { useSession, usePlus, joinWithCode, fr } from './cloud'
@@ -50,9 +50,18 @@ export default function App() {
   const { trip, update, reset, version, source, sync, plus: tripPlus, openLocal, openCloud } = useTrip(user?.id ?? null)
   const page = isTool(route) ? route : null
   const [notice, setNotice] = useState('')
-  const ask = () => {
-    if (source.kind === 'cloud') { if (confirm('Fermer ce voyage partagé et revenir au voyage de cet appareil ?')) openLocal(); return }
-    if (confirm('Revenir au voyage d’exemple ? Vos modifications seront remplacées.')) reset()
+  const ask = async () => {
+    if (source.kind === 'cloud') {
+      if (!(await confirmBox('Fermer ce voyage partagé et revenir au voyage de cet appareil ? Il reste enregistré dans Mon compte.', 'Fermer le voyage'))) return
+      openLocal()
+      setNotice('Voyage partagé fermé : vous êtes sur le voyage de cet appareil.')
+    } else {
+      if (!(await confirmBox('Revenir au voyage d’exemple ? Vos modifications seront remplacées.', 'Revenir à l’exemple'))) return
+      reset()
+      setNotice('Le voyage d’exemple est rechargé.')
+    }
+    location.hash = 'tableau'
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   // Deep links to #outils / #amis on first load.
@@ -101,6 +110,7 @@ export default function App() {
 
   return (
     <Cloud.Provider value={ctx}>
+      <ConfirmHost />
       <header className="top g">
         <a className="logo" href="#accueil" aria-label="Wayfarer, accueil"><LogoMark />Wayfarer</a>
         <nav className="tnav" aria-label="Navigation principale">
