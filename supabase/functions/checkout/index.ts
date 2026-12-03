@@ -1,9 +1,10 @@
 // Starts a Stripe Checkout: a Plus subscription (monthly / yearly) or a one-off trip pass.
-import { PRICES, admin, asCaller, cors, json, safeReturn, stripe, type Kind } from '../_shared/common.ts'
+import { PRICES, admin, asCaller, cors, json, paymentsClosed, paymentsReady, safeReturn, stripe, type Kind } from '../_shared/common.ts'
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   if (req.method !== 'POST') return json({ error: 'method' }, 405)
+  if (!paymentsReady()) return paymentsClosed()
   try {
     const caller = asCaller(req)
     const { data: { user } } = await caller.auth.getUser()

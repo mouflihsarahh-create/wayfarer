@@ -18,6 +18,11 @@ export const cors = {
 export const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
 
+/** False until the owner adds the Stripe secret key to the function secrets. */
+export const paymentsReady = () => Boolean(Deno.env.get('STRIPE_SECRET_KEY'))
+export const paymentsClosed = () =>
+  json({ error: 'Le paiement en ligne n’est pas encore ouvert. Toutes les fonctions gratuites restent disponibles.' }, 503)
+
 export function stripe() {
   const key = Deno.env.get('STRIPE_SECRET_KEY')
   if (!key) throw new Error('STRIPE_SECRET_KEY is not set')

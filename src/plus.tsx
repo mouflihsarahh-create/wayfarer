@@ -289,11 +289,18 @@ export function SharePanel({ trip, update }: { trip: Trip; update: Update }) {
 
   const share = async () => {
     setErr(''); setBusy(true)
+    let newId: string | null = null
     try {
-      const newId = await createCloudTrip(trip.name.trim() || 'Notre voyage', trip)
-      c.openCloud(newId)
-      if (!c.plus.subscribed) await startCheckout('pass', newId)
-    } catch (e) { setErr(e instanceof Error && !/sign in|unpaid/i.test(e.message) ? e.message : fr(e)) } finally { setBusy(false) }
+      newId = await createCloudTrip(trip.name.trim() || 'Notre voyage', trip)
+      const id = newId
+      // Open the shared trip only once payment is on its way, so a failure leaves this page as it was.
+      if (c.plus.subscribed) c.openCloud(id)
+      else await startCheckout('pass', id, () => c.openCloud(id))
+    } catch (e) {
+      // Payment didn't start: don't leave an unpaid, read-only copy behind.
+      if (newId && !c.plus.subscribed) await deleteCloudTrip(newId).catch(() => {})
+      setErr(e instanceof Error && !/sign in|unpaid/i.test(e.message) ? e.message : fr(e))
+    } finally { setBusy(false) }
   }
   const invite = async () => {
     setErr('')

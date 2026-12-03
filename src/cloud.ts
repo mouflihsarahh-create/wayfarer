@@ -92,9 +92,10 @@ async function callFn(name: string, body: object) {
 }
 
 /** Sends the browser to Stripe Checkout. */
-export async function startCheckout(kind: Kind, tripId?: string) {
+export async function startCheckout(kind: Kind, tripId?: string, beforeRedirect?: () => void) {
   const r = await callFn('checkout', { kind, tripId, returnUrl: location.href.split('?')[0] })
   if (!r.url) throw new Error(r.error ?? 'Paiement indisponible.')
+  beforeRedirect?.()
   location.assign(r.url)
 }
 export async function openBillingPortal() {

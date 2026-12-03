@@ -1,8 +1,9 @@
 // Opens Stripe's customer portal: change plan, update card, cancel, download invoices.
-import { admin, asCaller, cors, json, safeReturn, stripe } from '../_shared/common.ts'
+import { admin, asCaller, cors, json, paymentsClosed, paymentsReady, safeReturn, stripe } from '../_shared/common.ts'
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
+  if (!paymentsReady()) return paymentsClosed()
   try {
     const { data: { user } } = await asCaller(req).auth.getUser()
     if (!user) return json({ error: 'Connectez-vous pour continuer.' }, 401)
