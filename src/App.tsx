@@ -47,19 +47,13 @@ export default function App() {
   const { user, ready } = useSession()
   const [plusTick, setPlusTick] = useState(0)
   const plus = usePlus(user?.id ?? null, plusTick)
-  const { trip, update, reset, version, source, sync, plus: tripPlus, openLocal, openCloud } = useTrip(user?.id ?? null)
+  const { trip, update, version, source, sync, plus: tripPlus, openLocal, openCloud } = useTrip(user?.id ?? null)
   const page = isTool(route) ? route : null
   const [notice, setNotice] = useState('')
-  const ask = async () => {
-    if (source.kind === 'cloud') {
-      if (!(await confirmBox('Fermer ce voyage partagé et revenir au voyage de cet appareil ? Il reste enregistré dans Mon compte.', 'Fermer le voyage'))) return
-      openLocal()
-      setNotice('Voyage partagé fermé : vous êtes sur le voyage de cet appareil.')
-    } else {
-      if (!(await confirmBox('Revenir au voyage d’exemple ? Vos modifications seront remplacées.', 'Revenir à l’exemple'))) return
-      reset()
-      setNotice('Le voyage d’exemple est rechargé.')
-    }
+  const closeShared = async () => {
+    if (!(await confirmBox('Fermer ce voyage partagé et revenir au voyage de cet appareil ? Il reste enregistré dans Mon compte.', 'Fermer le voyage'))) return
+    openLocal()
+    setNotice('Voyage partagé fermé : vous êtes sur le voyage de cet appareil.')
     location.hash = 'tableau'
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -133,14 +127,14 @@ export default function App() {
       <main id="view">
         {page ? (
           <div className="shell">
-            <Side trip={trip} update={update} page={page} onReset={ask} cloud={source.kind === 'cloud'} />
+            <Side trip={trip} update={update} page={page} onClose={source.kind === 'cloud' ? closeShared : null} />
             <div>
               <PageHeader trip={trip} k={page} title={page === 'tableau' ? tripName(trip) : undefined} />
               <div className="pb g">
                 <Page key={`${page}-${version}`} page={page} trip={trip} update={update} />
                 <Pager k={page} />
               </div>
-              <MobileTrip trip={trip} update={update} onReset={ask} cloud={source.kind === 'cloud'} />
+              <MobileTrip trip={trip} update={update} onClose={source.kind === 'cloud' ? closeShared : null} />
             </div>
           </div>
         ) : (
@@ -191,7 +185,7 @@ function TripCard({ trip, update, id }: { trip: Trip; update: Update; id: string
   )
 }
 
-function Side({ trip, update, page, onReset, cloud }: { trip: Trip; update: Update; page: ToolKey; onReset: () => void; cloud: boolean }) {
+function Side({ trip, update, page, onClose }: { trip: Trip; update: Update; page: ToolKey; onClose: (() => void) | null }) {
   useEffect(() => {
     // On phones the rail is a horizontal strip: keep the current tool in view.
     document.querySelector('.side [aria-current="page"]')?.scrollIntoView({ inline: 'center', block: 'nearest' })
@@ -221,16 +215,16 @@ function Side({ trip, update, page, onReset, cloud }: { trip: Trip; update: Upda
       <div className="sg">Mon espace</div>
       {link('compte')}
       {link('plus')}
-      <button className="reset" onClick={onReset}>{cloud ? 'Fermer le voyage partagé' : 'Revenir à l’exemple'}</button>
+      {onClose && <button className="reset" onClick={onClose}>Fermer le voyage partagé</button>}
     </nav>
   )
 }
 
-function MobileTrip({ trip, update, onReset, cloud }: { trip: Trip; update: Update; onReset: () => void; cloud: boolean }) {
+function MobileTrip({ trip, update, onClose }: { trip: Trip; update: Update; onClose: (() => void) | null }) {
   return (
     <section className="mtrip g" aria-label="Voyage en cours">
       <TripCard trip={trip} update={update} id="f-me-m" />
-      <button className="reset" onClick={onReset}>{cloud ? 'Fermer le voyage partagé' : 'Revenir à l’exemple'}</button>
+      {onClose && <button className="reset" onClick={onClose}>Fermer le voyage partagé</button>}
     </section>
   )
 }
