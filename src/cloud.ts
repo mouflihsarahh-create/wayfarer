@@ -35,6 +35,7 @@ const frErrors: [RegExp, string][] = [
   [/email not confirmed/i, 'Confirmez d’abord votre adresse e-mail (lien reçu par e-mail).'],
   [/already registered|already exists/i, 'Un compte existe déjà avec cet e-mail. Connectez-vous.'],
   [/password should be at least/i, 'Le mot de passe doit contenir au moins 6 caractères.'],
+  [/email rate limit/i, 'Trop d’e-mails envoyés par Wayfarer en ce moment. Votre compte n’est pas encore créé : réessayez dans une heure.'],
   [/rate limit|too many/i, 'Trop de tentatives. Réessayez dans quelques minutes.'],
   [/free plan: one unpaid trip/i, 'Sans abonnement, un seul voyage en attente de paiement à la fois.'],
   [/invalid or expired invite/i, 'Ce lien d’invitation n’est plus valable. Demandez-en un nouveau.'],
